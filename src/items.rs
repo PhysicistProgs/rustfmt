@@ -1219,8 +1219,8 @@ pub(crate) fn format_trait(
             context,
             result + ":",
             bounds,
-            shape,
-            &RhsAssignKind::Bounds,
+             Shape::indented(offset, context.config),
+           &RhsAssignKind::Bounds,
             RhsTactics::ForceNextLineWithoutIndent,
         )?;
     }
@@ -1301,7 +1301,9 @@ pub(crate) fn format_trait(
         _ if context.config.empty_item_single_line()
             && items.is_empty()
             && !result.contains('\n')
-            && !contains_comment(&snippet[open_pos..]) =>
+             && last_line_width(&result, context.config.tab_spaces()) + 3
+                <= context.budget(offset.width())
+           && !contains_comment(&snippet[open_pos..]) =>
         {
             result.push_str(" {}");
             return Ok(result);
